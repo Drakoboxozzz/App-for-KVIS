@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserStats": {
+      "title": "User Stats",
+      "description": "Aggregated stats for the student",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "streak": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "format": "date-time" },
+        "streakFreezes": { "type": "integer" },
+        "examReadiness": { "type": "number" },
+        "totalMastery": { "type": "number" }
+      },
+      "required": ["userId", "streak"]
+    },
+    "TopicMastery": {
+      "title": "Topic Mastery",
+      "description": "Individual student's mastery of a specific topic",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "subject": { "type": "string" },
+        "mastery": { "type": "number" },
+        "lastReviewedAt": { "type": "string", "format": "date-time" },
+        "decayRate": { "type": "number" },
+        "mistakeCount": { "type": "integer" }
+      },
+      "required": ["userId", "topicId", "mastery"]
+    },
+    "StudySession": {
+      "title": "Study Session",
+      "description": "Records of a daily study mission",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "isCompleted": { "type": "boolean" },
+        "topics": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["userId", "date", "isCompleted"]
+    },
+    "ExamQuestion": {
+      "title": "Exam Question",
+      "description": "High difficulty question for exam mode",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "topicId": { "type": "string" },
+        "difficulty": { "type": "integer" },
+        "prompt": { "type": "string" },
+        "modelSolution": { "type": "string" },
+        "correctAnswer": { "type": "string" }
+      },
+      "required": ["subject", "topicId", "difficulty", "prompt"]
+    },
+    "ExamSession": {
+      "title": "Exam Session",
+      "description": "A student's exam attempt and evaluation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "isBrutal": { "type": "boolean" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "totalScore": { "type": "integer" },
+        "estimatedLevel": { "type": "integer" }
+      },
+      "required": ["userId", "type", "startTime"]
+    },
+    "GradeProgress": {
+      "title": "Grade Learning Progress",
+      "description": "Student's journey through grades 7-9 specific chapters",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "status": { "type": "string", "enum": ["not-started", "in-progress", "completed"] },
+        "lastQuizScore": { "type": "integer" },
+        "attempts": { "type": "integer" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" },
+        "completedSubtopics": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["userId", "topicId", "status"]
+    },
+    "SubtopicProgress": {
+      "title": "Subtopic Level Progress",
+      "description": "Granular progress for each subtopic within a chapter",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "topicId": { "type": "string" },
+        "subtopicId": { "type": "string" },
+        "status": { "type": "string" },
+        "attempts": { "type": "integer" },
+        "lastScore": { "type": "integer" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" },
+        "recoveryNote": { "type": "string" }
+      },
+      "required": ["userId", "topicId", "subtopicId", "status"]
+    },
+    "KVISBenchmark": {
+      "title": "KVIS Benchmark",
+      "description": "Academic readiness benchmark tracking (v2)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "readinessIndex": { "type": "integer" },
+        "tier": { "type": "string" },
+        "percentile": { "type": "integer" },
+        "masteryScore": { "type": "integer" },
+        "examScore": { "type": "integer" },
+        "consistencyScore": { "type": "integer" },
+        "difficultyScore": { "type": "integer" },
+        "stabilityScore": { "type": "integer" },
+        "lastUpdatedAt": { "type": "string", "format": "date-time" },
+        "strengths": { "type": "array", "items": { "type": "string" } },
+        "weaknesses": { "type": "array", "items": { "type": "string" } },
+        "gapAnalysis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subject": { "type": "string" },
+              "component": { "type": "string" },
+              "gap": { "type": "number" },
+              "action": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["userId", "readinessIndex"]
+    }
+  },
+  "firestore": {
+    "/benchmarks/{userId}": {
+      "schema": "KVISBenchmark",
+      "description": "User's academic readiness index and tier"
+    },
+    "/benchmarks/{userId}/history/{historyId}": {
+      "schema": "object",
+      "description": "Historical snapshots of readiness index"
+    },
+    "/gradeProgress/{progressId}": {
+      "schema": "GradeProgress",
+      "description": "User's progress in Grade Learning mode (Chapter/Topic level)"
+    },
+    "/subtopicProgress/{progressId}": {
+      "schema": "SubtopicProgress",
+      "description": "User's granular progress in specific subtopics"
+    },
+    "/questions/{questionId}": {
+      "schema": "ExamQuestion",
+      "description": "Global bank of high-difficulty questions"
+    },
+    "/examSessions/{examId}": {
+      "schema": "ExamSession",
+      "description": "User's individual exam sessions"
+    },
+    "/userStats/{userId}": {
+      "schema": "UserStats",
+      "description": "Global stats for a specific user"
+    },
+    "/mastery/{masteryId}": {
+      "schema": "TopicMastery",
+      "description": "User's mastery levels for topics. masteryId is usually userId_topicId"
+    },
+    "/sessions/{sessionId}": {
+      "schema": "StudySession",
+      "description": "Historical records of study sessions"
+    }
+  }
+}
